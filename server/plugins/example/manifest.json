@@ -1,0 +1,8 @@
+{
+  "id": "example",
+  "name": "Example Config",
+  "version": "1.0.0",
+  "description": "示例配置插件，用于演示功能",
+  "configFormat": "json",
+  "icon": "file-json"
+}

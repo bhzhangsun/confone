@@ -1,0 +1,340 @@
+# Xray 配置 Schema
+# 基于 Xray-core 配置结构
+
+_title: Xray 配置
+_description: Xray 代理服务器配置
+
+# 日志配置
+log:
+  _title: 日志配置
+  _description: 控制 Xray 的日志输出
+  
+  loglevel:
+    _title: 日志级别
+    _description: 日志输出级别
+    _type: string
+    _enum: [debug, info, warning, error, none]
+    _default: warning
+  
+  access:
+    _title: 访问日志路径
+    _description: 访问日志文件路径，留空则不记录
+    _type: string
+    _default: ""
+    _placeholder: /var/log/xray/access.log
+  
+  error:
+    _title: 错误日志路径
+    _description: 错误日志文件路径，留空则不记录
+    _type: string
+    _default: ""
+    _placeholder: /var/log/xray/error.log
+
+# DNS 配置
+dns:
+  _title: DNS 配置
+  _description: 内置 DNS 服务器配置
+  
+  servers:
+    _title: DNS 服务器
+    _description: DNS 服务器地址列表
+    _type: array
+    _itemType: string
+    _default:
+      - 8.8.8.8
+      - 1.1.1.1
+    _placeholder: 8.8.8.8
+
+# 入站配置
+inbounds:
+  _title: 入站配置
+  _description: 接收客户端连接的配置
+  _type: array
+  _itemType: object
+  _default:
+    - tag: socks-in
+      protocol: socks
+      listen: 127.0.0.1
+      port: 1080
+      settings:
+        auth: noauth
+        udp: true
+  _itemSchema:
+    tag:
+      _title: 标签
+      _description: 入站连接的标识
+      _type: string
+      _default: socks-in
+    
+    protocol:
+      _title: 协议
+      _description: 入站协议类型
+      _type: string
+      _enum: [socks, http, vmess, vless, trojan, shadowsocks, dokodemo-door]
+      _default: socks
+    
+    listen:
+      _title: 监听地址
+      _description: 监听的本地地址
+      _type: string
+      _default: 127.0.0.1
+    
+    port:
+      _title: 端口
+      _description: 监听端口
+      _type: number
+      _default: 1080
+      _min: 1
+      _max: 65535
+    
+    settings:
+      _title: 协议设置
+      _description: 协议相关的详细配置
+      _type: object
+      
+      auth:
+        _title: 认证方式
+        _description: SOCKS5 认证方式
+        _type: string
+        _enum: [noauth, password]
+        _default: noauth
+      
+      udp:
+        _title: 启用 UDP
+        _description: 是否启用 UDP 转发
+        _type: boolean
+        _default: true
+
+# 出站配置
+outbounds:
+  _title: 出站配置
+  _description: 发送请求到远程服务器的配置
+  _type: array
+  _itemType: object
+  _default:
+    - tag: proxy
+      protocol: vmess
+      settings:
+        vnext:
+          - address: example.com
+            port: 443
+            users:
+              - id: your-uuid-here
+                alterId: 0
+                security: auto
+      streamSettings:
+        network: tcp
+        security: tls
+    - tag: direct
+      protocol: freedom
+    - tag: block
+      protocol: blackhole
+  _itemSchema:
+    tag:
+      _title: 标签
+      _description: 出站连接的标识
+      _type: string
+      _default: proxy
+    
+    protocol:
+      _title: 协议
+      _description: 出站协议类型
+      _type: string
+      _enum: [vmess, vless, trojan, shadowsocks, freedom, blackhole, dns, http, socks]
+      _default: vmess
+    
+    settings:
+      _title: 协议设置
+      _description: 协议相关的详细配置
+      _type: object
+      
+      vnext:
+        _title: 服务器列表
+        _description: VMess/VLESS 服务器配置
+        _type: array
+        _itemType: object
+        _itemSchema:
+          address:
+            _title: 服务器地址
+            _type: string
+            _default: example.com
+          port:
+            _title: 端口
+            _type: number
+            _default: 443
+          users:
+            _title: 用户配置
+            _type: array
+            _itemType: object
+            _itemSchema:
+              id:
+                _title: UUID
+                _description: 用户 ID
+                _type: string
+                _default: ""
+              alterId:
+                _title: alterId
+                _description: VMess 的 alterId，建议设为 0
+                _type: number
+                _default: 0
+              security:
+                _title: 加密方式
+                _type: string
+                _enum: [auto, aes-128-gcm, chacha20-poly1305, none]
+                _default: auto
+    
+    streamSettings:
+      _title: 传输配置
+      _description: 底层传输方式配置
+      _type: object
+      
+      network:
+        _title: 传输协议
+        _description: 底层传输协议
+        _type: string
+        _enum: [tcp, kcp, ws, http, quic, grpc]
+        _default: tcp
+      
+      security:
+        _title: 传输层安全
+        _description: 传输层加密方式
+        _type: string
+        _enum: [none, tls, reality]
+        _default: none
+      
+      tlsSettings:
+        _title: TLS 配置
+        _description: TLS 相关设置
+        _type: object
+        
+        serverName:
+          _title: 服务器名称
+          _description: 用于验证服务端证书的域名
+          _type: string
+          _default: ""
+        
+        allowInsecure:
+          _title: 允许不安全连接
+          _description: 是否允许不安全的 TLS 连接
+          _type: boolean
+          _default: false
+      
+      wsSettings:
+        _title: WebSocket 配置
+        _description: WebSocket 传输设置
+        _type: object
+        
+        path:
+          _title: 路径
+          _description: WebSocket 路径
+          _type: string
+          _default: /
+        
+        headers:
+          _title: 请求头
+          _description: 自定义 HTTP 请求头
+          _type: object
+          
+          Host:
+            _title: Host
+            _type: string
+            _default: ""
+
+# 路由配置
+routing:
+  _title: 路由配置
+  _description: 控制流量分流规则
+  
+  domainStrategy:
+    _title: 域名策略
+    _description: 域名解析策略
+    _type: string
+    _enum: [AsIs, IPIfNonMatch, IPOnDemand]
+    _default: AsIs
+  
+  domainMatcher:
+    _title: 域名匹配器
+    _description: 域名匹配算法
+    _type: string
+    _enum: [linear, mph]
+    _default: mph
+  
+  rules:
+    _title: 路由规则
+    _description: 流量分流规则列表
+    _type: array
+    _itemType: object
+    _default:
+      - type: field
+        outboundTag: direct
+        domain:
+          - geosite:cn
+      - type: field
+        outboundTag: direct
+        ip:
+          - geoip:cn
+          - geoip:private
+      - type: field
+        outboundTag: proxy
+        port: 0-65535
+    _itemSchema:
+      type:
+        _title: 类型
+        _type: string
+        _default: field
+      
+      outboundTag:
+        _title: 出站标签
+        _description: 匹配时使用的出站连接
+        _type: string
+        _enum: [proxy, direct, block]
+        _default: proxy
+      
+      domain:
+        _title: 域名规则
+        _description: 匹配的域名列表
+        _type: array
+        _itemType: string
+        _placeholder: geosite:cn
+      
+      ip:
+        _title: IP 规则
+        _description: 匹配的 IP 列表
+        _type: array
+        _itemType: string
+        _placeholder: geoip:cn
+      
+      port:
+        _title: 端口规则
+        _description: 匹配的端口或端口范围
+        _type: string
+        _placeholder: 80,443,8000-9000
+
+# 策略配置
+policy:
+  _title: 策略配置
+  _description: 本地策略配置
+  
+  system:
+    _title: 系统策略
+    _type: object
+    
+    statsInboundUplink:
+      _title: 入站上行流量统计
+      _type: boolean
+      _default: false
+    
+    statsInboundDownlink:
+      _title: 入站下行流量统计
+      _type: boolean
+      _default: false
+    
+    statsOutboundUplink:
+      _title: 出站上行流量统计
+      _type: boolean
+      _default: false
+    
+    statsOutboundDownlink:
+      _title: 出站下行流量统计
+      _type: boolean
+      _default: false

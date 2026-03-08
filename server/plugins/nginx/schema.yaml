@@ -1,0 +1,170 @@
+# Nginx Configuration Schema
+# 数据结构即 Schema，UI 类型由数据类型自动推断
+
+_title: Nginx Configuration
+_description: Nginx 服务器配置
+
+worker_processes:
+  _title: Worker 进程数
+  _description: 工作进程数量，auto 表示自动检测 CPU 核心数
+  _default: auto
+  _enum: [auto, 1, 2, 4, 8]
+  _enumLabels:
+    auto: 自动
+
+error_log:
+  _title: 错误日志
+  path:
+    _title: 日志路径
+    _default: /var/log/nginx/error.log
+  level:
+    _title: 日志级别
+    _default: warn
+    _enum: [debug, info, notice, warn, error, crit]
+
+events:
+  _title: 事件模块
+  worker_connections:
+    _title: 最大连接数
+    _description: 每个 worker 进程的最大连接数
+    _default: 1024
+    _min: 1
+    _max: 65535
+  use:
+    _title: 事件模型
+    _description: 选择事件驱动模型
+    _default: epoll
+    _enum: [epoll, kqueue, select, poll]
+    _enumLabels:
+      epoll: epoll (Linux)
+      kqueue: kqueue (BSD/macOS)
+  multi_accept:
+    _title: 多连接接受
+    _description: worker 进程是否同时接受多个连接
+    _default: true
+
+http:
+  _title: HTTP 模块
+  include_mime_types:
+    _title: 包含 MIME 类型
+    _description: 是否包含 mime.types 文件
+    _default: true
+  default_type:
+    _title: 默认 MIME 类型
+    _default: application/octet-stream
+  sendfile:
+    _title: 启用 sendfile
+    _description: 使用 sendfile 系统调用传输文件
+    _default: true
+  tcp_nopush:
+    _title: TCP nopush
+    _description: 启用 TCP_NOPUSH 选项
+    _default: true
+  tcp_nodelay:
+    _title: TCP nodelay
+    _description: 启用 TCP_NODELAY 选项
+    _default: true
+  keepalive_timeout:
+    _title: Keep-Alive 超时
+    _description: Keep-Alive 连接超时时间（秒）
+    _default: 65
+  gzip:
+    _title: Gzip 压缩
+    enabled:
+      _title: 启用 Gzip
+      _default: true
+    comp_level:
+      _title: 压缩级别
+      _description: 1-9，数字越大压缩率越高
+      _default: 6
+      _enum: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      _enumLabels:
+        1: 1 (最快)
+        6: 6 (默认)
+        9: 9 (最高压缩)
+    min_length:
+      _title: 最小压缩长度
+      _description: 小于此大小的响应不压缩（字节）
+      _default: 1000
+    types:
+      _title: 压缩类型
+      _description: 需要压缩的 MIME 类型列表
+      _type: array
+      _itemType: string
+      _placeholder: text/html
+      _default:
+        - text/plain
+        - text/css
+        - text/javascript
+        - application/javascript
+        - application/json
+        - application/xml
+  access_log:
+    _title: 访问日志
+    path:
+      _title: 日志路径
+      _default: /var/log/nginx/access.log
+    format:
+      _title: 日志格式
+      _default: combined
+      _enum: [combined, main, custom]
+
+server:
+  _title: Server 配置
+  _description: 默认服务器配置
+  listen:
+    _title: 监听端口
+    _default: 80
+    _min: 1
+    _max: 65535
+  server_name:
+    _title: 服务器名称
+    _description: 域名，多个用空格分隔
+    _default: localhost
+  root:
+    _title: 根目录
+    _description: 网站根目录路径
+    _default: /var/www/html
+  index:
+    _title: 默认文件
+    _description: 默认索引文件，多个用空格分隔
+    _default: index.html index.htm
+  ssl:
+    _title: SSL/TLS 配置
+    enabled:
+      _title: 启用 SSL
+      _default: false
+    certificate:
+      _title: 证书路径
+      _default: /etc/nginx/ssl/server.crt
+    certificate_key:
+      _title: 私钥路径
+      _default: /etc/nginx/ssl/server.key
+    protocols:
+      _title: SSL 协议
+      _description: 支持的 SSL/TLS 协议版本
+      _default: TLSv1.2 TLSv1.3
+
+upstream:
+  _title: 上游服务器
+  _description: 负载均衡配置
+  name:
+    _title: 上游名称
+    _default: backend
+  servers:
+    _title: 服务器列表
+    _description: 后端服务器地址列表
+    _type: array
+    _itemType: string
+    _placeholder: 127.0.0.1:8080
+    _default:
+      - 127.0.0.1:8080
+  load_balancing:
+    _title: 负载均衡策略
+    _default: round_robin
+    _enum: [round_robin, least_conn, ip_hash, weighted]
+    _enumLabels:
+      round_robin: 轮询 (Round Robin)
+      least_conn: 最少连接 (Least Conn)
+      ip_hash: IP 哈希 (IP Hash)
+      weighted: 权重 (Weighted)

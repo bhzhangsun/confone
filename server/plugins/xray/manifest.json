@@ -1,0 +1,12 @@
+{
+  "id": "xray",
+  "name": "Xray Config",
+  "version": "1.0.0",
+  "description": "Xray 代理配置插件，支持可视化编辑 config.json",
+  "configFormat": "json",
+  "icon": "shield",
+  "commands": {
+    "validate": "xray run -test -c ${configPath}",
+    "reload": "systemctl restart xray"
+  }
+}

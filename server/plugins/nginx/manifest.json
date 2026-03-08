@@ -1,0 +1,14 @@
+{
+  "id": "nginx",
+  "name": "Nginx Config",
+  "version": "1.0.0",
+  "description": "Nginx 配置插件，支持可视化编辑 nginx.conf",
+  "configFormat": "nginx",
+  "icon": "server",
+  "commands": {
+    "toYaml": "./commands/toYaml.sh ${configPath} ${yamlPath}",
+    "fromYaml": "./commands/fromYaml.sh ${yamlPath} ${configPath}",
+    "validate": "nginx -t -c ${configPath}",
+    "reload": "nginx -s reload"
+  }
+}

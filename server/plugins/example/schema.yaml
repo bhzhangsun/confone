@@ -1,0 +1,66 @@
+# Example Configuration Schema
+# 数据结构即 Schema
+
+_title: Example Configuration
+_description: 示例配置文件结构
+
+app:
+  _title: 应用设置
+  _description: 基本应用配置
+  name:
+    _title: 应用名称
+    _description: 应用的显示名称
+    _default: My App
+  port:
+    _title: 端口号
+    _description: 应用监听的端口
+    _default: 3000
+    _min: 1
+    _max: 65535
+  debug:
+    _title: 调试模式
+    _description: 是否启用调试模式
+    _default: false
+  environment:
+    _title: 运行环境
+    _description: 选择运行环境
+    _default: development
+    _enum: [development, staging, production]
+    _enumLabels:
+      development: 开发环境
+      staging: 测试环境
+      production: 生产环境
+
+database:
+  _title: 数据库设置
+  _description: 数据库连接配置
+  host:
+    _title: 主机地址
+    _default: localhost
+  port:
+    _title: 端口
+    _default: 5432
+  name:
+    _title: 数据库名
+    _default: mydb
+  username:
+    _title: 用户名
+    _default: admin
+  password:
+    _title: 密码
+    _default: ""
+
+logging:
+  _title: 日志设置
+  level:
+    _title: 日志级别
+    _default: info
+    _enum: [debug, info, warn, error]
+    _enumLabels:
+      debug: Debug
+      info: Info
+      warn: Warn
+      error: Error
+  filePath:
+    _title: 日志文件路径
+    _default: /var/log/app.log
